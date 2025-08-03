@@ -1,0 +1,38 @@
+Thanks for confirming. If you've run chmod 400 test-key-pair.pem but are still seeing Permissions 0555, then one of the following is happening:
+________________________________________
+🔍 Root Causes
+✅ 1. You're not in the correct directory
+Make sure you’re in the same directory as the .pem file when you run chmod. To verify:
+ls -l test-key-pair.pem
+If the output still shows:
+-r-xr-xr-x 1 ... test-key-pair.pem
+→ That’s permission 555, which is too open.
+Now run:
+chmod 400 test-key-pair.pem
+ls -l test-key-pair.pem
+You should now see:
+-r-------- 1 ... test-key-pair.pem
+________________________________________
+✅ 2. You're running on a Windows-mounted folder in WSL
+Files in /mnt/c/... are controlled by Windows, not Linux. So even if you run chmod 400, it won’t actually restrict access.
+⚠️ SSH will still complain, even if you "chmod" it.
+________________________________________
+🛠️ Recommended Fix (Copy file to native WSL/Linux location)
+✅ Step-by-step:
+1.	Create a .ssh directory in your WSL home (if not already):
+mkdir -p ~/.ssh
+2.	Copy the .pem file from Windows Downloads to WSL:
+cp /mnt/c/Users/DurgaPrasadPJ/Downloads/test-key-pair.pem ~/.ssh/
+3.	Secure the file:
+chmod 400 ~/.ssh/test-key-pair.pem
+4.	SSH using the new path:
+ssh -i ~/.ssh/test-key-pair.pem ec2-user@44.204.90.165
+________________________________________
+✅ Result
+After this, your .pem file is:
+•	In a Linux-native location (~/.ssh/)
+•	Has correct permissions (400)
+•	Will be accepted by SSH
+________________________________________
+Let me know if you want to create a shortcut or config entry to simplify SSH access!
+
